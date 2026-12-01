@@ -54,7 +54,9 @@ assert.equal(
   localizeBodyLinks('<a href="/">Home</a>', "en-hu"),
   '<a href="/en-hu">Home</a>'
 )
-// Already in a market, other sites, files, team cards and anchors stay
+// Already in a market, other sites, files, the team's pages and anchors stay:
+// a business card (written in code or made in the admin) and the list of cards
+// are served without a market, so a prefix would send the reader to a 404
 const untouched = [
   '<a href="/en-hu/store">a</a>',
   '<a href="/hu/store">a</a>',
@@ -62,6 +64,11 @@ const untouched = [
   '<a href="//cdn.example.com/x">a</a>',
   '<a href="/static/guide.pdf">a</a>',
   '<a href="/team/martin-wolf">a</a>',
+  '<a href="/team/pirmin-troger">a</a>',
+  '<a href="/team/pirmin-troger.vcf">a</a>',
+  '<a href="/team">a</a>',
+  '<a href="/team/">a</a>',
+  '<a href="/team?utm_source=qr#top">a</a>',
   '<a href="#faq">a</a>',
   '<img src="/static/a.jpg">',
 ].join("")
