@@ -6,27 +6,41 @@
  * Covers:
  *  1. The links built from a card (call, mail, WhatsApp, page, contact file)
  *  2. The vCard: exact content, CRLF endings, escaping, line length
- *  3. Which paths are card pages
+ *  3. Which paths are card pages, and which one is the list of cards
  *  4. Christoph Thomann's card: links, description and the exact contact file
  *  5. Every card: own address, and the number shown is the number saved
+ *  6. A card built from the admin's data (the two code cards must come out equal)
+ *  7. The phone rule, the same as the plugin's
+ *  8. A card without a usable phone: no call, no WhatsApp, no TEL line
+ *  9. Empty region, one-word and awkward names, and a region read as places
  */
+
+import { isDeepStrictEqual } from "node:util"
 
 import {
   CHRISTOPH_THOMANN,
   MARTIN_WOLF,
   buildVCard,
   cardDescription,
+  cardFromRep,
   cardTitle,
   escapeVCardText,
   fullName,
   mailtoHref,
+  normalizePhone,
   pagePath,
+  regionPlaces,
   telHref,
   vcardFileName,
   vcardPath,
   whatsappHref,
 } from "./business-card"
-import { TEAM_CARD_LOCALE, isTeamCardPath } from "./card-path"
+import {
+  TEAM_CARD_LOCALE,
+  isTeamCardPath,
+  isTeamIndexPath,
+  normalizeCardSlug,
+} from "./card-path"
 
 // ---------------------------------------------------------------------------
 // Tiny test harness (no framework dependency)
@@ -47,6 +61,16 @@ function assert(condition: boolean, label: string) {
 
 function assertEqual(actual: unknown, expected: unknown, label: string) {
   const ok = actual === expected
+  assert(ok, label)
+  if (!ok) {
+    console.error(`      expected: ${JSON.stringify(expected)}`)
+    console.error(`      actual:   ${JSON.stringify(actual)}`)
+  }
+}
+
+/** Same keys and values, in any order; a key holding `undefined` is not the same as no key. */
+function assertDeepEqual(actual: unknown, expected: unknown, label: string) {
+  const ok = isDeepStrictEqual(actual, expected)
   assert(ok, label)
   if (!ok) {
     console.error(`      expected: ${JSON.stringify(expected)}`)
@@ -160,6 +184,56 @@ assert(!isTeamCardPath("/teams/martin-wolf"), "/teams is another path")
 assert(!isTeamCardPath("/store"), "the shop's own routes")
 assertEqual(TEAM_CARD_LOCALE, "de-AT", "the cards are German, Austria's dictionary")
 
+// `/team` itself lists the cards: the proxy serves it like a card (outside the
+// markets, in German), but it is not one
+assert(isTeamIndexPath("/team"), "/team is the list of cards")
+assert(isTeamIndexPath("/team/"), "a trailing slash is fine")
+assert(!isTeamIndexPath("/team/martin-wolf"), "a card is not the list")
+assert(!isTeamIndexPath("/team/martin-wolf/"), "nor with a trailing slash")
+assert(!isTeamIndexPath("/team/martin-wolf.vcf"), "a contact file is not the list")
+assert(!isTeamIndexPath("/team.vcf"), "a file next to the folder is not the list")
+assert(!isTeamIndexPath("/teams"), "/teams is another path")
+assert(!isTeamIndexPath("/hu/team"), "a market's own /team stays a market route")
+assert(!isTeamIndexPath("/"), "the home page is not the list")
+
+// The address as a visitor typed it: the same rule as the plugin's normalizeCardSlug,
+// which is why this file has no imports (the proxy loads it)
+for (const [raw, slug] of [
+  ["pirmin-troger", "pirmin-troger"],
+  ["Pirmin-Troger", "pirmin-troger"],
+  [" pirmin-troger ", "pirmin-troger"],
+  ["martin-wolf", "martin-wolf"],
+  ["a1b", "a1b"],
+  ["a".repeat(60), "a".repeat(60)],
+] as const) {
+  assertEqual(
+    normalizeCardSlug(raw),
+    slug,
+    `the address ${JSON.stringify(raw)} is read as ${JSON.stringify(slug)}`
+  )
+}
+for (const raw of [
+  "ab",
+  "a".repeat(61),
+  "pirmin troger",
+  "../x",
+  "a.b",
+  "",
+  "   ",
+  "pirmin--troger",
+  "-pirmin",
+  "pirmin-",
+  "pirmin_troger",
+  "pirmin/troger",
+  "pïrmin",
+]) {
+  assertEqual(
+    normalizeCardSlug(raw),
+    null,
+    `${JSON.stringify(raw.length > 20 ? `${raw.slice(0, 8)}… (${raw.length} characters)` : raw)} is not an address`
+  )
+}
+
 section("4. Christoph Thomann's card")
 assertEqual(fullName(CHRISTOPH_THOMANN), "Christoph Thomann", "full name")
 assertEqual(pagePath(CHRISTOPH_THOMANN), "/team/christoph-thomann", "page address")
@@ -229,15 +303,20 @@ for (const card of cards) {
     !isTeamCardPath(vcardPath(card)),
     `${who}: the contact file is left to its own route`
   )
+  assert(
+    !isTeamIndexPath(pagePath(card)),
+    `${who}: the address is a card, never the list`
+  )
   assertEqual(
     card.phone,
-    `+${card.phoneDisplay.replace(/\D/g, "")}`,
+    `+${card.phoneDisplay?.replace(/\D/g, "")}`,
     `${who}: the number shown is the number that is dialled and saved`
   )
   assert(
-    /^\+\d{8,15}$/.test(card.phone),
+    /^\+\d{8,15}$/.test(card.phone ?? ""),
     `${who}: the number is in international format`
   )
+  assert(card.whatsapp, `${who}: the code cards have always offered WhatsApp`)
   assert(
     /^[a-z0-9._-]+@infinytree\.com$/.test(card.email),
     `${who}: a lowercase company address`
@@ -247,6 +326,301 @@ for (const card of cards) {
     `${who}: nothing in the contact file reads 'undefined'`
   )
 }
+
+section("6. A card built from the admin's data")
+const SITE = "https://infinytree.com"
+
+const martinFromAdmin = cardFromRep("martin-wolf", {
+  name: "Martin Wolf",
+  email: "martin@infinytree.com",
+  phone: "+43 664 8241498",
+  region: "Tirol, Österreich",
+  whatsapp: true,
+})
+assertDeepEqual(
+  martinFromAdmin,
+  MARTIN_WOLF,
+  "Martin's admin record gives exactly his code card"
+)
+assertEqual(
+  buildVCard(martinFromAdmin, SITE),
+  buildVCard(MARTIN_WOLF, SITE),
+  "and the same contact file, byte for byte"
+)
+
+const christophFromAdmin = cardFromRep("christoph-thomann", {
+  name: "Christoph Thomann",
+  email: "christoph@infinytree.com",
+  phone: "+43 664 3079229",
+  region: "Österreich",
+  whatsapp: true,
+})
+assertDeepEqual(
+  christophFromAdmin,
+  CHRISTOPH_THOMANN,
+  "Christoph's admin record gives exactly his code card"
+)
+assertEqual(
+  buildVCard(christophFromAdmin, SITE),
+  buildVCard(CHRISTOPH_THOMANN, SITE),
+  "and the same contact file, byte for byte"
+)
+
+const pirmin = cardFromRep("pirmin-troger", {
+  name: "Pirmin Troger",
+  email: "pirmin@example.com",
+  phone: "+3460000000",
+  region: "Sales Europe",
+  whatsapp: true,
+})
+assertEqual(
+  cardDescription(pirmin),
+  "Digitale Visitenkarte von Pirmin Troger bei InfinYtree (Sales Europe): anrufen, eine E-Mail schreiben oder den Kontakt speichern.",
+  "Pirmin's page description"
+)
+const pirminLines = buildVCard(pirmin, SITE).split("\r\n")
+for (const line of [
+  "N:Troger;Pirmin;;;",
+  "FN:Pirmin Troger",
+  "TITLE:Sales Europe",
+  "TEL;TYPE=WORK,CELL:+3460000000",
+  "EMAIL;TYPE=WORK:pirmin@example.com",
+]) {
+  assert(pirminLines.includes(line), `Pirmin's contact file has the line ${line}`)
+}
+assertEqual(telHref(pirmin), "tel:+3460000000", "Pirmin's call link")
+assertEqual(
+  whatsappHref(pirmin),
+  "https://wa.me/3460000000",
+  "Pirmin's WhatsApp link"
+)
+assertEqual(pagePath(pirmin), "/team/pirmin-troger", "Pirmin's page address")
+assertEqual(
+  vcardPath(pirmin),
+  "/team/pirmin-troger.vcf",
+  "Pirmin's contact file address is the same shape as the code cards'"
+)
+assertEqual(
+  vcardFileName(pirmin),
+  "Pirmin_Troger_InfinYtree.vcf",
+  "Pirmin's saved file name"
+)
+
+assertDeepEqual(
+  cardFromRep("anna-maria-mueller", {
+    name: "  Anna   Maria  Müller ",
+    email: "anna@infinytree.com",
+    phone: " 0043  664 8241498 ",
+    region: "  Tirol ,  Österreich , ",
+    whatsapp: false,
+  }),
+  {
+    slug: "anna-maria-mueller",
+    firstName: "Anna Maria",
+    lastName: "Müller",
+    organisation: "InfinYtree",
+    place: ["Tirol", "Österreich"],
+    phone: "+436648241498",
+    phoneDisplay: "0043 664 8241498",
+    email: "anna@infinytree.com",
+    whatsapp: false,
+  },
+  "whitespace is collapsed, the name splits at its last space, the region at its commas, and the number is cleaned but shown as typed"
+)
+
+section("7. The phone rule, the same as the plugin's")
+// The plugin's own table (normalizeCardPhone): this rule is written twice, so both sides run these cases
+for (const [input, expected] of [
+  ["+43 664 8241498", "+436648241498"],
+  ["0043 664 8241498", "+436648241498"],
+  ["+43 (664) 824-1498", "+436648241498"],
+  ["+43 664 824–1498", "+436648241498"],
+  ["+3460000000", "+3460000000"],
+  ["+12345678", "+12345678"],
+  ["+123456789012345", "+123456789012345"],
+] as const) {
+  assertEqual(normalizePhone(input), expected, `${JSON.stringify(input)} is ${expected}`)
+}
+for (const input of [
+  "0664 8241498",
+  "+1234567",
+  "+1234567890123456",
+  "+43 664 82x1498",
+  "+",
+  "",
+  "   ",
+  null,
+  undefined,
+]) {
+  assertEqual(
+    normalizePhone(input),
+    undefined,
+    `${JSON.stringify(input)} is not an international number`
+  )
+}
+
+section("8. A card without a usable phone")
+for (const [label, phone] of [
+  ["a number without a country code", "0664 1234567"],
+  ["no number", null],
+] as const) {
+  const card = cardFromRep("eva-muster", {
+    name: "Eva Muster",
+    email: "eva@infinytree.com",
+    phone,
+    region: "Tirol",
+    whatsapp: true,
+  })
+  const file = buildVCard(card, SITE)
+
+  assert(
+    !("phone" in card) && !("phoneDisplay" in card),
+    `${label}: the card holds no phone at all`
+  )
+  assertEqual(telHref(card), null, `${label}: no call link`)
+  assertEqual(
+    whatsappHref(card),
+    null,
+    `${label}: no WhatsApp link, although WhatsApp is switched on`
+  )
+  assert(
+    !file.split("\r\n").some((line) => line.startsWith("TEL")),
+    `${label}: no TEL line in the contact file`
+  )
+  assertEqual(
+    cardDescription(card),
+    "Digitale Visitenkarte von Eva Muster bei InfinYtree (Tirol): eine E-Mail schreiben oder den Kontakt speichern.",
+    `${label}: the description doesn't offer calling`
+  )
+  assert(
+    !file.includes("undefined") && !cardDescription(card).includes("undefined"),
+    `${label}: nothing reads 'undefined'`
+  )
+}
+
+const noWhatsapp = cardFromRep("eva-muster", {
+  name: "Eva Muster",
+  email: "eva@infinytree.com",
+  phone: "+43 664 8241498",
+  region: "Tirol",
+  whatsapp: false,
+})
+assertEqual(
+  telHref(noWhatsapp),
+  "tel:+436648241498",
+  "WhatsApp switched off: the call link stays"
+)
+assertEqual(
+  whatsappHref(noWhatsapp),
+  null,
+  "WhatsApp switched off: no WhatsApp link"
+)
+
+section("9. Empty region, one-word and awkward names")
+// A region is the places it names, the specific one first: the card shows them
+// joined by dots and the list of cards reads them the same way
+assertDeepEqual(
+  regionPlaces("Tirol, Österreich"),
+  ["Tirol", "Österreich"],
+  "a region is split at its commas"
+)
+assertDeepEqual(
+  regionPlaces("  Sales \n Europe ,, "),
+  ["Sales Europe"],
+  "spaces and line breaks collapse and empty places are dropped"
+)
+for (const region of [null, undefined, "", " , "]) {
+  assertDeepEqual(
+    regionPlaces(region),
+    [],
+    `region ${JSON.stringify(region)} names no place`
+  )
+}
+
+const CARD_LINE = /^(BEGIN|VERSION|N|FN|ORG|TITLE|TEL|EMAIL|URL|END)[:;]/
+for (const region of [null, "", " , "]) {
+  const card = cardFromRep("eva-muster", {
+    name: "Eva Muster",
+    email: "eva@infinytree.com",
+    phone: "+43 664 8241498",
+    region,
+    whatsapp: true,
+  })
+  const file = buildVCard(card, SITE)
+  const description = cardDescription(card)
+  const label = `region ${JSON.stringify(region)}`
+
+  assertDeepEqual(card.place, [], `${label}: no place`)
+  assertEqual(cardTitle(card), "", `${label}: no title`)
+  assert(
+    !file.split("\r\n").some((line) => line.startsWith("TITLE")),
+    `${label}: no TITLE line in the contact file`
+  )
+  assertEqual(
+    description,
+    "Digitale Visitenkarte von Eva Muster bei InfinYtree: anrufen, eine E-Mail schreiben oder den Kontakt speichern.",
+    `${label}: the description has no empty parentheses`
+  )
+  assert(
+    !description.includes("undefined") && !file.includes("undefined"),
+    `${label}: nothing reads 'undefined'`
+  )
+}
+
+const madonna = cardFromRep("madonna", {
+  name: "Madonna",
+  email: "madonna@infinytree.com",
+  phone: "+43 664 8241498",
+  region: "Wien",
+  whatsapp: true,
+})
+const madonnaLines = buildVCard(madonna, SITE).split("\r\n")
+assertEqual(fullName(madonna), "Madonna", "a one-word name is the full name")
+assert(madonnaLines.includes("N:;Madonna;;;"), "a one-word name is all first name in N")
+assert(madonnaLines.includes("FN:Madonna"), "and FN is the word alone")
+assertEqual(
+  vcardFileName(madonna),
+  "Madonna_InfinYtree.vcf",
+  "a one-word name leaves no empty part in the file name"
+)
+
+assertEqual(
+  vcardFileName(
+    cardFromRep("zoe", {
+      name: "Zoë O'Brien-Müller",
+      email: "zoe@infinytree.com",
+      phone: null,
+      region: null,
+      whatsapp: true,
+    })
+  ),
+  "Zoe_O_Brien-Muller_InfinYtree.vcf",
+  "accents are dropped and the apostrophe becomes an underscore in the file name"
+)
+assertEqual(
+  vcardFileName(MARTIN_WOLF),
+  "Martin_Wolf_InfinYtree.vcf",
+  "Martin's file name is the one already in print"
+)
+
+const awkward = cardFromRep("awkward", {
+  name: 'Ann "The\nBoss"\r\nLee',
+  email: "ann@infinytree.com",
+  phone: "+43 664 8241498",
+  region: "Tirol",
+  whatsapp: true,
+})
+assert(
+  /^[A-Za-z0-9._-]+$/.test(vcardFileName(awkward)),
+  "a name with quotes and line breaks still gives a file name that is safe in a header"
+)
+assert(
+  buildVCard(awkward, SITE)
+    .split("\r\n")
+    .filter(Boolean)
+    .every((line) => CARD_LINE.test(line)),
+  "and its contact file has no line that isn't a card property: the line breaks did not split FN"
+)
 
 // ===========================================================================
 console.log(`\n${"─".repeat(40)}`)

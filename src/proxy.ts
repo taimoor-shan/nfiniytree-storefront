@@ -12,7 +12,11 @@ import {
   parseMarketSegment,
   preferredMarketPrefix,
 } from "./lib/i18n/market"
-import { TEAM_CARD_LOCALE, isTeamCardPath } from "./lib/team/card-path"
+import {
+  TEAM_CARD_LOCALE,
+  isTeamCardPath,
+  isTeamIndexPath,
+} from "./lib/team/card-path"
 import {
   isDeliveryOnRequest,
   onRequestMarket,
@@ -200,11 +204,13 @@ function serveMarket(
 }
 
 /**
- * Serve a team member's business card (`/team/martin-wolf`). The card is
- * printed as a QR code, so it is one address that never moves: no market
- * prefix, no redirect, and no region lookup, which keeps it up while the
- * backend is down. It is always German, so the locale is set here the way
- * `serveMarket` does it, and any market header the visitor sent is dropped.
+ * Serve a team page: a member's business card (`/team/martin-wolf`) or the
+ * list of cards (`/team`). A card is printed as a QR code, so it is one address
+ * that never moves: no market prefix, no redirect, and no region lookup, so
+ * the request does not wait for the backend here (the page asks it itself and
+ * says so when it can't answer). They are always German, so the locale is set
+ * here the way `serveMarket` does it, and any market header the visitor sent
+ * is dropped.
  */
 function serveTeamCard(request: NextRequest) {
   const headers = new Headers(request.headers)
@@ -268,8 +274,9 @@ async function serveRequest(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // A team business card lives outside the markets: no redirect into one.
-  if (isTeamCardPath(pathname)) {
+  // The team's pages, a business card and the list of cards, live outside the
+  // markets: no redirect into one.
+  if (isTeamCardPath(pathname) || isTeamIndexPath(pathname)) {
     return serveTeamCard(request)
   }
 

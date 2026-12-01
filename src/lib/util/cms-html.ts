@@ -3,7 +3,7 @@
  */
 
 import { parseMarketSegment } from "@lib/i18n/market"
-import { isTeamCardPath } from "@lib/team/card-path"
+import { isTeamCardPath, isTeamIndexPath } from "@lib/team/card-path"
 
 const LEADING_H1 = /^\s*<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>\s*/i
 
@@ -45,8 +45,9 @@ const ROOT_RELATIVE_HREF = /(<a\s[^>]*?\bhref\s*=\s*)(["'])(\/(?!\/)[^"']*)\2/gi
  * search engines on the final address.
  *
  * Left alone: paths that already start with a market or country
- * (`/en-hu/...`, `/hu/...`), files (`/static/a.jpg`, `/team/x.vcf`) and team
- * cards (`/team/<name>`), which the proxy serves without a market.
+ * (`/en-hu/...`, `/hu/...`), files (`/static/a.jpg`, `/team/x.vcf`) and the
+ * team's pages (a card, `/team/<name>`, and the list of cards, `/team`), which
+ * the proxy serves without a market.
  */
 export function localizeBodyLinks(html: string, market: string): string {
   return html.replace(ROOT_RELATIVE_HREF, (match, start, quote, path) => {
@@ -56,7 +57,8 @@ export function localizeBodyLinks(html: string, market: string): string {
     if (
       pathname.includes(".") ||
       parseMarketSegment(first) ||
-      isTeamCardPath(pathname)
+      isTeamCardPath(pathname) ||
+      isTeamIndexPath(pathname)
     ) {
       return match
     }

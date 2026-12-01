@@ -112,18 +112,32 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
   },
   async rewrites() {
+    // Plain array form: these run after the file system is checked, so a route
+    // file that exists always wins over them.
+    const rewrites = [
+      // The contact file of a team card made in the admin, `/team/<address>.vcf`
+      // ("Kontakt speichern"), is served by `/team/[slug]/contact.vcf`: a folder
+      // can't be named `[slug].vcf`, so the address is mapped here. Being a
+      // rewrite after the files, it yields to a fixed route, so the two printed
+      // codes' files (`martin-wolf.vcf`, `christoph-thomann.vcf`) keep serving
+      // themselves, byte for byte. It needs no backend origin, so it is always
+      // on.
+      { source: "/team/:slug.vcf", destination: "/team/:slug/contact.vcf" },
+    ]
+
     // Serve Medusa's product media from the storefront origin. In production
     // Nginx maps /static to the backend; this rewrite gives local dev and
     // `yarn start` the identical URL shape, so image URLs never contain the
     // backend origin and the optimizer treats them as local images (which
     // also sidesteps Next 16's local-IP blocking for remote images).
-    if (!backendOrigin) return []
-    return [
-      {
+    if (backendOrigin) {
+      rewrites.push({
         source: "/static/:path*",
         destination: `${backendOrigin}/static/:path*`,
-      },
-    ]
+      })
+    }
+
+    return rewrites
   },
   async redirects() {
     // The customer-service page was merged into customer-care. Old links — the
