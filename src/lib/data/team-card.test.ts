@@ -6,7 +6,8 @@
  * Run:  npx tsx src/lib/data/team-card.test.ts
  *
  * Covers:
- *  1. A card is found, asked for in lower case, never cached, with a time limit
+ *  1. A card is found, asked for in lower case, never cached, with a time limit,
+ *     with its title when it has one
  *  2. No such card, and an address that can't be one (no backend call at all)
  *  3. Every way the backend can fail or answer badly: "unavailable", logged in one line
  *  4. The list: its items, an empty list, and every way it can fail
@@ -148,6 +149,34 @@ async function main() {
       "a card with no phone and no region is a card"
     )
   }
+  {
+    const titled = { ...pirmin, title: "Sales Director" }
+    const { fetcher } = backend(() => json(200, { card: titled }))
+    const result = await retrieveTeamCard("pirmin-troger", { ...OPTIONS, fetcher })
+
+    equal(
+      result,
+      { status: "found", card: cardFromRep("pirmin-troger", titled) },
+      "a card's title is passed on to the card"
+    )
+    equal(
+      result.status === "found" ? result.card.role : undefined,
+      "Sales Director",
+      "as the line above the name"
+    )
+  }
+  {
+    const { fetcher } = backend(() =>
+      json(200, { card: { ...pirmin, title: null } })
+    )
+    const result = await retrieveTeamCard("pirmin-troger", { ...OPTIONS, fetcher })
+
+    equal(
+      result,
+      { status: "found", card: cardFromRep("pirmin-troger", pirmin) },
+      "a card whose title is null is the card without one"
+    )
+  }
 
   console.log("\n2. No such card, and what can't be an address")
   {
@@ -196,6 +225,8 @@ async function main() {
     ["a card with only a name", () => json(200, { card: { name: "x" } })],
     ["a phone that is a number", () => json(200, { card: { ...pirmin, phone: 3460000000 } })],
     ["a region that is a number", () => json(200, { card: { ...pirmin, region: 5 } })],
+    ["a title that is a number", () => json(200, { card: { ...pirmin, title: 5 } })],
+    ["a title that is a list", () => json(200, { card: { ...pirmin, title: ["x"] } })],
     ["a WhatsApp switch that is text", () => json(200, { card: { ...pirmin, whatsapp: "yes" } })],
     ["no WhatsApp switch", () => json(200, { card: { name: pirmin.name, email: pirmin.email, phone: pirmin.phone, region: pirmin.region } })],
   ]

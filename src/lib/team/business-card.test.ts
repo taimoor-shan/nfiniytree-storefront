@@ -13,15 +13,18 @@
  *  7. The phone rule, the same as the plugin's
  *  8. A card without a usable phone: no call, no WhatsApp, no TEL line
  *  9. Empty region, one-word and awkward names, and a region read as places
+ * 10. The title above the name, set in the admin (Persönliche Beratung without one)
  */
 
 import { isDeepStrictEqual } from "node:util"
 
 import {
   CHRISTOPH_THOMANN,
+  DEFAULT_CARD_TITLE,
   MARTIN_WOLF,
   buildVCard,
   cardDescription,
+  cardEyebrow,
   cardFromRep,
   cardTitle,
   escapeVCardText,
@@ -620,6 +623,98 @@ assert(
     .filter(Boolean)
     .every((line) => CARD_LINE.test(line)),
   "and its contact file has no line that isn't a card property: the line breaks did not split FN"
+)
+
+section("10. The title above the name, set in the admin")
+assertEqual(
+  DEFAULT_CARD_TITLE,
+  "Persönliche Beratung",
+  "without a title, the line every card showed before titles could be set"
+)
+assertEqual(
+  cardEyebrow(MARTIN_WOLF),
+  "Persönliche Beratung",
+  "Martin's code card keeps Persönliche Beratung above his name"
+)
+assertEqual(
+  cardEyebrow(CHRISTOPH_THOMANN),
+  "Persönliche Beratung",
+  "and so does Christoph's"
+)
+assertEqual(
+  cardEyebrow(pirmin),
+  "Persönliche Beratung",
+  "an admin card without a title shows it too"
+)
+assertEqual(
+  cardEyebrow(withRole),
+  "Sales Director",
+  "a card with a title shows the title instead"
+)
+
+const eva = {
+  name: "Eva Muster",
+  email: "eva@example.com",
+  phone: "+3460000000",
+  region: "Tirol, Österreich",
+  whatsapp: true,
+}
+const evaWithTitle = cardFromRep("eva-muster", {
+  ...eva,
+  title: "  Vertriebs\nleiterin ",
+})
+assertEqual(
+  evaWithTitle.role,
+  "Vertriebs leiterin",
+  "the admin's title becomes the card's role, whitespace and line breaks tidied"
+)
+const evaTitled = cardFromRep("eva-muster", { ...eva, title: "Vertriebsleiterin" })
+assertEqual(
+  cardEyebrow(evaTitled),
+  "Vertriebsleiterin",
+  "the title is the line above the name"
+)
+assert(
+  buildVCard(evaTitled, SITE)
+    .split("\r\n")
+    .includes("TITLE:Vertriebsleiterin – Tirol\\, Österreich"),
+  "the saved contact's title line carries the title, then the region"
+)
+assertEqual(
+  cardDescription(evaTitled),
+  "Digitale Visitenkarte von Eva Muster, Vertriebsleiterin Tirol bei InfinYtree: anrufen, eine E-Mail schreiben oder den Kontakt speichern.",
+  "and the page description names it"
+)
+for (const [label, extra] of [
+  ["no title at all (a backend before plugin 0.5.0)", {}],
+  ["a null title", { title: null }],
+  ["an empty title", { title: "" }],
+  ["a blank title", { title: " \n " }],
+] as const) {
+  const card = cardFromRep("eva-muster", { ...eva, ...extra })
+  assertDeepEqual(
+    card,
+    cardFromRep("eva-muster", eva),
+    `${label}: the same card as one without a title`
+  )
+  assert(!("role" in card), `${label}: no role key at all`)
+  assertEqual(
+    cardEyebrow(card),
+    "Persönliche Beratung",
+    `${label}: Persönliche Beratung above the name`
+  )
+}
+assertDeepEqual(
+  cardFromRep("martin-wolf", {
+    name: "Martin Wolf",
+    email: "martin@infinytree.com",
+    phone: "+43 664 8241498",
+    title: null,
+    region: "Tirol, Österreich",
+    whatsapp: true,
+  }),
+  MARTIN_WOLF,
+  "Martin's admin record with no title still gives exactly his code card"
 )
 
 // ===========================================================================
