@@ -22,7 +22,12 @@ export type BusinessCard = {
   /** Empty for a name of one word. */
   lastName: string
   organisation: string
-  /** The job title as the card shows it, e.g. "Sales Director". Optional: without one the card shows only the place. */
+  /**
+   * The job title, the line above the name, e.g. "Sales Director": an admin
+   * card's title. Optional: without one the card shows Persönliche Beratung
+   * there (`cardEyebrow`), and the contact file and the description name only
+   * the place.
+   */
   role?: string
   /** Where the person is based, from the specific to the general: `["Tirol", "Österreich"]`. Empty when no region was given. */
   place: readonly string[]
@@ -70,6 +75,8 @@ export type TeamCardPayload = {
   name: string
   email: string
   phone: string | null
+  /** The line above the name, the rep's title; null when none is set, and missing from a backend before plugin 0.5.0 */
+  title?: string | null
   region: string | null
   whatsapp: boolean
 }
@@ -112,10 +119,10 @@ export const normalizePhone = (
 /**
  * The card of a rep the admin has switched on. The name splits at its last
  * space (`Anna Maria Müller` is Anna Maria, Müller; one word is all first
- * name), the region at its commas into places. A number that isn't
- * international is left out together with the buttons built from it: the
- * owner can edit a rep's phone after the card went live, and a broken `tel:`
- * link is worse than no link.
+ * name), the region at its commas into places, and the title, tidied, is the
+ * card's role. A number that isn't international is left out together with
+ * the buttons built from it: the owner can edit a rep's phone after the card
+ * went live, and a broken `tel:` link is worse than no link.
  */
 export function cardFromRep(
   slug: string,
@@ -124,12 +131,15 @@ export function cardFromRep(
   const name = collapse(payload.name)
   const lastSpace = name.lastIndexOf(" ")
   const phone = normalizePhone(payload.phone)
+  const role = collapse(payload.title ?? "")
 
   return {
     slug,
     firstName: lastSpace === -1 ? name : name.slice(0, lastSpace),
     lastName: lastSpace === -1 ? "" : name.slice(lastSpace + 1),
     organisation: ORGANISATION,
+    // Left out, not set to undefined: a card without a title is the card it was before titles
+    ...(role ? { role } : {}),
     place: regionPlaces(payload.region),
     // Left out, not set to undefined: a card without a phone has no such key
     ...(phone ? { phone, phoneDisplay: collapse(payload.phone ?? "") } : {}),
@@ -140,6 +150,17 @@ export function cardFromRep(
 
 export const fullName = (card: BusinessCard) =>
   [card.firstName, card.lastName].filter(Boolean).join(" ")
+
+/**
+ * The line above the name on a card without a title: what every card showed
+ * before titles could be set in the admin. The plugin's admin box names it
+ * too (as the placeholder of the Title field); keep the two in step.
+ */
+export const DEFAULT_CARD_TITLE = "Persönliche Beratung"
+
+/** The line above the name: the card's title (its role), or Persönliche Beratung for a card without one. */
+export const cardEyebrow = (card: BusinessCard) =>
+  card.role || DEFAULT_CARD_TITLE
 
 /**
  * The title line saved to the phone: `Sales Director – Tirol, Österreich`, or

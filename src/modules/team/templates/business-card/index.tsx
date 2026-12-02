@@ -1,6 +1,7 @@
 import Image from "next/image"
 
 import {
+  cardEyebrow,
   fullName,
   mailtoHref,
   telHref,
@@ -52,17 +53,14 @@ export default function BusinessCardTemplate({ card, siteUrl }: Props) {
           className="mx-auto mb-8 size-[8rem] rounded-full"
         />
 
-        <p className={eyebrow}>Persönliche Beratung</p>
+        {/* The rep's title, set in the admin; Persönliche Beratung without one */}
+        <p className={eyebrow}>{cardEyebrow(card)}</p>
         <h1 className="my-2 text-[2rem] leading-[1.15] min-[360px]:text-[2.375rem]">
           {fullName(card)}
         </h1>
         {/* A card made in the admin may have no region: then there is no line for it */}
         {card.place.length > 0 && (
-          <p className={eyebrow}>
-            {/* {card.role}
-            <br /> */}
-            {card.place.join(" · ")}
-          </p>
+          <p className={eyebrow}>{card.place.join(" · ")}</p>
         )}
 
         <hr className="mx-auto my-6 h-px w-14 border-0 bg-hairline-strong" />

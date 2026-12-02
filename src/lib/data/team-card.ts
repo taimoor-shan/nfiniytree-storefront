@@ -91,19 +91,24 @@ const isText = (value: unknown): value is string =>
 const isTextOrNull = (value: unknown): value is string | null =>
   value === null || typeof value === "string"
 
-/** The five fields of a card, checked one by one: whatever else the answer holds is dropped. */
+/**
+ * The fields of a card, checked one by one: whatever else the answer holds is
+ * dropped. The title may be missing, since a backend before plugin 0.5.0 sends
+ * none; one that is there must be text or null like the others.
+ */
 const readCard = (value: unknown): TeamCardPayload | null => {
   if (!isRecord(value)) {
     return null
   }
-  const { name, email, phone, region, whatsapp } = value
+  const { name, email, phone, title, region, whatsapp } = value
 
   return isText(name) &&
     isText(email) &&
     isTextOrNull(phone) &&
+    (title === undefined || isTextOrNull(title)) &&
     isTextOrNull(region) &&
     typeof whatsapp === "boolean"
-    ? { name, email, phone, region, whatsapp }
+    ? { name, email, phone, title: title ?? null, region, whatsapp }
     : null
 }
 
