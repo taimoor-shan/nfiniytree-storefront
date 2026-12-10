@@ -50,7 +50,7 @@ export default function HomePartners({
             className="w-[78%] shrink-0 snap-start sm:w-auto"
           >
             <PartnerCard partner={partner} 
-              visitLabel={t("homePartners.visit").replace("{name}", partner.name)}
+              visitLabel={t("homePartners.visit").replace("{name}", () => partner.name)}
             />
           </li>
         ))}
@@ -68,6 +68,10 @@ function PartnerCard({
 }) {
   const photo = partner.photo ? normalizeImageUrl(partner.photo) : undefined
   const logo = partner.logo ? normalizeImageUrl(partner.logo) : undefined
+  // Uploads are same-origin `/static/…` paths and go through the optimizer; a
+  // picture linked from another site is not in `remotePatterns`, so it is
+  // loaded as it is instead of failing.
+  const isRemote = (src?: string) => !!src && !src.startsWith("/")
 
   const body = (
     <>
@@ -77,6 +81,7 @@ function PartnerCard({
             src={photo}
             alt={partner.place ? `${partner.name}, ${partner.place}` : partner.name}
             fill
+            unoptimized={isRemote(photo)}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 78vw"
             className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.03]"
           />
@@ -94,6 +99,7 @@ function PartnerCard({
               alt={photo ? "" : partner.name}
               width={photo ? 160 : 320}
               height={photo ? 48 : 160}
+              unoptimized={isRemote(logo)}
               className={
                 photo
                   ? "h-8 w-auto max-w-full object-contain"
