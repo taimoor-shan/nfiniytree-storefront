@@ -842,5 +842,9 @@
   "product.shippingPolicyLink": "Versandbedingungen",
   "topbar.otherCountry": "Anderes Land? Angebot anfragen",
   "newsletter.unsubscribeLinkInvalid": "Dieser Abmeldelink ist nicht mehr gültig. Vielleicht wurde er schon verwendet. Wenn Sie weiterhin E-Mails von uns erhalten, schreiben Sie an info@infinytree.com und wir entfernen Ihre Adresse.",
-  "newsletter.statusError": "Das hat nicht geklappt. Bitte versuchen Sie es erneut."
+  "newsletter.statusError": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+  "homePartners.eyebrow": "Unsere Partner",
+  "homePartners.title": "InfinYtree in echten Räumen",
+  "homePartners.subtitle": "Hotels, Restaurants und Showrooms, in denen unsere handgefertigten Bäume bereits stehen.",
+  "homePartners.visit": "{name} besuchen (öffnet in neuem Tab)"
 }

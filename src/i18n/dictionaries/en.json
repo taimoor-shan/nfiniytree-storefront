@@ -842,5 +842,9 @@
   "product.shippingPolicyLink": "Shipping terms",
   "topbar.otherCountry": "Other country? Request a quote",
   "newsletter.unsubscribeLinkInvalid": "This unsubscribe link is no longer valid. It may have been used already. If you still receive our emails, write to info@infinytree.com and we will remove your address.",
-  "newsletter.statusError": "That did not work. Please try again."
+  "newsletter.statusError": "That did not work. Please try again.",
+  "homePartners.eyebrow": "Our partners",
+  "homePartners.title": "InfinYtree in real spaces",
+  "homePartners.subtitle": "Hotels, restaurants and showrooms where our handmade trees already stand.",
+  "homePartners.visit": "Visit {name} (opens in a new tab)"
 }

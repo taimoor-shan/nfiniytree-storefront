@@ -842,5 +842,9 @@
   "product.shippingPolicyLink": "Szállítási feltételek",
   "topbar.otherCountry": "Más ország? Kérjen ajánlatot",
   "newsletter.unsubscribeLinkInvalid": "Ez a leiratkozási link már nem érvényes. Lehet, hogy már felhasználta. Ha továbbra is kap tőlünk e-maileket, írjon az info@infinytree.com címre, és töröljük a címét.",
-  "newsletter.statusError": "Ez nem sikerült. Kérjük, próbálja újra."
+  "newsletter.statusError": "Ez nem sikerült. Kérjük, próbálja újra.",
+  "homePartners.eyebrow": "Partnereink",
+  "homePartners.title": "InfinYtree valódi terekben",
+  "homePartners.subtitle": "Szállodák, éttermek és bemutatótermek, ahol kézzel készült fáink már állnak.",
+  "homePartners.visit": "{name} meglátogatása (új lapon nyílik meg)"
 }
