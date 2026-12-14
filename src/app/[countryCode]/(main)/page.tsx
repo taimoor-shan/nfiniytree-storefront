@@ -9,6 +9,7 @@ import Hero from "@modules/home/components/hero"
 import About from "@modules/home/components/about"
 import Features from "@modules/home/components/features"
 import HomeVideoBanner from "@modules/home/components/home-video-banner"
+import HomePartners from "@modules/home/components/home-partners"
 import { listCollections } from "@lib/data/collections"
 import { retrievePageBySlug } from "@lib/data/pages"
 import { getRegion } from "@lib/data/regions"
@@ -16,6 +17,7 @@ import { retrieveStore } from "@lib/data/store"
 import { getLocale } from "@lib/data/locale-actions"
 import { translate } from "@lib/i18n"
 import { getHomeBanner } from "@lib/util/home-banner"
+import { getHomePartners } from "@lib/util/home-partners"
 import { getDefaultShareImage, getSeoAlternates } from "@lib/util/page-metadata"
 import { SITE_NAME } from "@lib/util/seo"
 import OrganizationJsonLd from "@modules/common/components/organization-jsonld"
@@ -90,6 +92,8 @@ export default async function Home(props: {
   // Null until the admin sets a video (Settings → Store), so the page is
   // unchanged for a shop without one.
   const banner = getHomeBanner(store?.metadata)
+  // Places where the trees already stand (Settings → Store → Homepage partners).
+  const partners = getHomePartners(store?.metadata)
 
   if (!collections || !region) {
     return null
@@ -120,6 +124,9 @@ export default async function Home(props: {
           full-bleed band (outside any content-container), and its own bottom
           margin replaces the gap the rail used to leave above "All products". */}
       {banner && <HomeVideoBanner banner={banner} />}
+
+      {/* Right after the video: real places, real trees. */}
+      {partners && <HomePartners partners={partners} />}
 
       <div className="">
           <AllProducts
