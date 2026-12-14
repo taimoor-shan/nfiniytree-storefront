@@ -22,6 +22,15 @@ const LOAD_AHEAD = "300px 0px"
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
+/**
+ * Computers (Tailwind's `small`, 1024 px up) get the still image only. The
+ * current video was filmed upright on a phone: cropped to the 3:1 band of a
+ * wide screen it is zoomed in and soft, while on a phone it looks right (client
+ * decision, 2026-12-14). When a landscape video arrives, set this to null to
+ * play it everywhere again.
+ */
+const STILL_ONLY = "(min-width: 1024px)" as string | null
+
 type Connection = {
   saveData?: boolean
   effectiveType?: string
@@ -44,20 +53,24 @@ const sparesData = () => {
 
 /** Whether a moving banner is welcome: not when the visitor asked for less motion or less data. */
 const subscribe = (onChange: () => void) => {
-  const motion = window.matchMedia(REDUCED_MOTION)
+  const queries = [REDUCED_MOTION, STILL_ONLY]
+    .filter((query): query is string => !!query)
+    .map((query) => window.matchMedia(query))
   const connection = getConnection()
 
-  motion.addEventListener("change", onChange)
+  queries.forEach((query) => query.addEventListener("change", onChange))
   connection?.addEventListener?.("change", onChange)
 
   return () => {
-    motion.removeEventListener("change", onChange)
+    queries.forEach((query) => query.removeEventListener("change", onChange))
     connection?.removeEventListener?.("change", onChange)
   }
 }
 
 const getMotionAllowed = () =>
-  !window.matchMedia(REDUCED_MOTION).matches && !sparesData()
+  !window.matchMedia(REDUCED_MOTION).matches &&
+  !(STILL_ONLY && window.matchMedia(STILL_ONLY).matches) &&
+  !sparesData()
 
 /**
  * The campaign video under the Best Sellers: full width, silent, looping, and
@@ -76,7 +89,8 @@ const getMotionAllowed = () =>
  * `muted` and `playsInline` are what browsers require before they autoplay;
  * when one refuses anyway (iOS in Low Power Mode) `play()` rejects and the still
  * image simply stays. Visitors who prefer reduced motion or are saving data get
- * the still image only, and the video is never requested.
+ * the still image only, and the video is never requested; so do computers
+ * while `STILL_ONLY` is set.
  *
  * The still image is a plain <img> under the video rather than the `poster`
  * attribute: `object-cover` crops it exactly like the video, it loads lazily at
@@ -146,6 +160,9 @@ export default function HomeVideoBanner({ banner }: { banner: HomeBanner }) {
         // The rail above and the product grid below each carry their own
         // spacing, so the banner brings the gap that rail would have given.
         "relative w-full overflow-hidden bg-surface-card mb-12 small:mb-24",
+        // Computers show only the still image, so without one there is
+        // nothing to show there.
+        STILL_ONLY && !stillUrl && "small:hidden",
         "h-[var(--banner-h-mobile)]",
         banner.heightDesktop
           ? "small:h-[var(--banner-h-desktop)]"
