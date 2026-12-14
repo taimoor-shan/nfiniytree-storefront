@@ -168,7 +168,7 @@ export default function HomeVideoBanner({ banner }: { banner: HomeBanner }) {
           ? "small:h-[var(--banner-h-desktop)]"
           : // 3:1 is the video's own shape (1920×640); the cap keeps it from
             // outgrowing the screen on a very wide monitor.
-            "small:h-auto small:aspect-[3/1] small:max-h-[90vh]"
+            "small:h-auto small:aspect-[9/4] small:max-h-[90vh]"
       )}
     >
       {stillUrl && (
