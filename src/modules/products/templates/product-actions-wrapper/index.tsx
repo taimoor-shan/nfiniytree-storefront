@@ -1,4 +1,5 @@
 import { retrieveCustomer } from "@lib/data/customer"
+import { Suspense } from "react"
 import { HttpTypes } from "@medusajs/types"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductDeliverySummary from "@modules/products/components/product-delivery-summary"
@@ -41,11 +42,15 @@ export default async function ProductActionsWrapper({
       region={region}
       customerEmail={customer?.email}
       priceNote={
-        <ProductDeliverySummary
-          product={product}
-          region={region}
-          countryCode={countryCode}
-        />
+        // Its own boundary: a slow delivery estimate must not hold back the
+        // buy box (the outer boundary would show the skeleton until it came).
+        <Suspense fallback={null}>
+          <ProductDeliverySummary
+            product={product}
+            region={region}
+            countryCode={countryCode}
+          />
+        </Suspense>
       }
     />
   )

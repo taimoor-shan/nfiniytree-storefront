@@ -120,16 +120,14 @@ export function getProductPrice({
 
     // A variant whose price is 0 has no price to show (`getPricesForVariant`),
     // so it must not stand in for the cheapest one and hide the priced ones.
-    const cheapestVariant: any = product.variants
-      .filter((v: any) => !!v.calculated_price?.calculated_amount)
-      .sort((a: any, b: any) => {
-        return (
-          a.calculated_price.calculated_amount -
-          b.calculated_price.calculated_amount
-        )
-      })[0]
-
-    return getPricesForVariant(cheapestVariant, countryCode)
+    // Compared on the amount shown (gross where VAT applies), not the stored
+    // one, in case variants' prices differ in whether they include VAT.
+    return (
+      product.variants
+        .map((v: any) => getPricesForVariant(v, countryCode))
+        .filter((p): p is NonNullable<typeof p> => !!p)
+        .sort((a, b) => a.calculated_price_number - b.calculated_price_number)[0] ?? null
+    )
   }
 
   const variantPrice = () => {
