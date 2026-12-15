@@ -9,6 +9,11 @@ export interface CookieTriggerProps {
   variant?: "icon" | "text" | "full"
   /** Localized strings (defaults to English). */
   copy?: CookieConsentCopy
+  /** Show the trigger before the visitor has answered the banner too. The
+   *  footer's link does: the privacy policy promises a "Cookie settings" link
+   *  on every page, and a link that appears only after consent is one an
+   *  auditor (or a visitor who closed the tab mid-way) never sees. */
+  alwaysVisible?: boolean
 }
 
 /**
@@ -18,10 +23,11 @@ export function CookieTrigger({
   className,
   variant = "text",
   copy = defaultCookieConsentCopy,
+  alwaysVisible = false,
 }: CookieTriggerProps) {
   const { openSettings, state } = useCookieConsent()
 
-  if (!state.hasConsented) {
+  if (!state.hasConsented && !alwaysVisible) {
     return null
   }
 

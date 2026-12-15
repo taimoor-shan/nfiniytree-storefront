@@ -21,7 +21,7 @@ import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import NotifyMeForm from "@modules/products/components/notify-me-form"
@@ -32,12 +32,16 @@ type ProductActionsProps = {
   region: HttpTypes.StoreRegion
   disabled?: boolean
   customerEmail?: string
+  /** Shown right under the price: made to order, delivery time and cost
+   *  (`ProductDeliverySummary`, rendered on the server). */
+  priceNote?: ReactNode
 }
 
 export default function ProductActions({
   product,
   disabled,
   customerEmail,
+  priceNote,
 }: ProductActionsProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -328,6 +332,8 @@ export default function ProductActions({
           variant={selectedVariant}
           countryCode={countryCode}
         />
+
+        {priceNote && <div className="mb-3">{priceNote}</div>}
 
         {quantityExceedsStock && inStock && (
           <p className="text-error text-xs">

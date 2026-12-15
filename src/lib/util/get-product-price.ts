@@ -2,20 +2,69 @@ import { HttpTypes } from "@medusajs/types"
 import { getPercentageDiff } from "./get-percentage-diff"
 import { convertToLocale } from "./money"
 
-export const getPricesForVariant = (variant: any, countryCode?: string) => {
-  if (!variant?.calculated_price?.calculated_amount) {
+/**
+ * The VAT a variant's price carries in this market, in percent (20, 19, 27),
+ * read from Medusa's own figures: `calculated_amount_with_tax` and
+ * `calculated_amount_without_tax` are there only when the products were asked
+ * for with a `country_code` (`listProducts()` sends it). Null when they are
+ * missing or the market charges no VAT (both amounts equal): the page then
+ * shows the price as Medusa stores it, with no VAT line.
+ */
+export const getTaxRate = (calculated: any): number | null => {
+  const withTax = calculated?.calculated_amount_with_tax
+  const withoutTax = calculated?.calculated_amount_without_tax
+
+  if (
+    typeof withTax !== "number" ||
+    typeof withoutTax !== "number" ||
+    withoutTax <= 0 ||
+    withTax <= withoutTax
+  ) {
     return null
   }
 
-  const calculatedAmount = variant.calculated_price.calculated_amount
-  const currencyCode = variant.calculated_price.currency_code
-  let originalAmount = variant.calculated_price.original_amount
+  // One decimal is enough for any EU rate (5.5 %, 7.7 %); rounding hides the
+  // cent rounding of the two amounts.
+  return Math.round(((withTax - withoutTax) / withoutTax) * 1000) / 10
+}
+
+/**
+ * The price a shopper pays for one unit, VAT included where the market charges
+ * VAT (gross prices are what consumers in the EU must be shown), and the rate.
+ * `tax_rate` is null when the market charges none, and the amounts are then
+ * Medusa's stored ones.
+ */
+export const getPricesForVariant = (variant: any, countryCode?: string) => {
+  const calculated = variant?.calculated_price
+
+  if (!calculated?.calculated_amount) {
+    return null
+  }
+
+  const currencyCode = calculated.currency_code
+  const taxRate = getTaxRate(calculated)
+  const taxInclusive = !!calculated.is_calculated_price_tax_inclusive
+  // Prices stored without VAT get it added; prices stored with VAT already
+  // carry it. Either way `calculated_amount_with_tax` is the gross amount.
+  const gross = (net: number) =>
+    taxRate == null || taxInclusive
+      ? net
+      : Math.round(net * (1 + taxRate / 100) * 100) / 100
+
+  const calculatedAmount =
+    taxRate != null && typeof calculated.calculated_amount_with_tax === "number"
+      ? calculated.calculated_amount_with_tax
+      : calculated.calculated_amount
+  let originalAmount =
+    taxRate != null && typeof calculated.original_amount_with_tax === "number"
+      ? calculated.original_amount_with_tax
+      : calculated.original_amount
 
   // For override price lists, original_amount equals calculated_amount.
   // We need to find the base (non-price-list) price from the variant's prices array.
   const isOverride =
-    variant.calculated_price.is_calculated_price_price_list &&
-    originalAmount === calculatedAmount
+    calculated.is_calculated_price_price_list &&
+    calculated.original_amount === calculated.calculated_amount
 
   if (isOverride && variant.prices?.length) {
     const basePrice = variant.prices.find(
@@ -24,7 +73,7 @@ export const getPricesForVariant = (variant: any, countryCode?: string) => {
         p.currency_code === currencyCode
     )
     if (basePrice) {
-      originalAmount = basePrice.amount
+      originalAmount = gross(basePrice.amount)
     }
   }
 
@@ -42,11 +91,12 @@ export const getPricesForVariant = (variant: any, countryCode?: string) => {
       countryCode,
     }),
     currency_code: currencyCode,
-    price_type: variant.calculated_price.calculated_price.price_list_type,
+    price_type: calculated.calculated_price?.price_list_type,
     percentage_diff: getPercentageDiff(
       originalAmount,
       calculatedAmount
     ),
+    tax_rate: taxRate,
   }
 }
 

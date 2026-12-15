@@ -1,6 +1,7 @@
 import { retrieveCustomer } from "@lib/data/customer"
 import { HttpTypes } from "@medusajs/types"
 import ProductActions from "@modules/products/components/product-actions"
+import ProductDeliverySummary from "@modules/products/components/product-delivery-summary"
 
 /**
  * Renders the product actions (buy box).
@@ -22,9 +23,11 @@ import ProductActions from "@modules/products/components/product-actions"
 export default async function ProductActionsWrapper({
   product,
   region,
+  countryCode,
 }: {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
+  countryCode: string
 }) {
   const customer = await retrieveCustomer()
 
@@ -37,6 +40,13 @@ export default async function ProductActionsWrapper({
       product={product}
       region={region}
       customerEmail={customer?.email}
+      priceNote={
+        <ProductDeliverySummary
+          product={product}
+          region={region}
+          countryCode={countryCode}
+        />
+      }
     />
   )
 }

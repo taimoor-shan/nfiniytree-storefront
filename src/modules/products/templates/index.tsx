@@ -75,18 +75,13 @@ const ProductTemplate: React.FC<ProductTemplateProps> = async ({
             <ProductInfo product={product} />
 
             <Suspense fallback={<SkeletonProductActions />}>
-              <ProductActionsWrapper product={product} region={region} />
+              <ProductActionsWrapper product={product} region={region} countryCode={countryCode} />
             </Suspense>
 
-            {/* Made to order, delivery time and cost for the market's country,
-                and a consultation button: what a buyer of a large piece asks
-                before adding it to the cart. */}
+            {/* A consultation button for project buyers. Made to order,
+                delivery time and cost sit under the price in the buy box. */}
             <Suspense fallback={null}>
-              <ProductDeliveryInfo
-                product={product}
-                region={region}
-                countryCode={countryCode}
-              />
+              <ProductDeliveryInfo />
             </Suspense>
 
             <ProductTabs product={product} locale={locale} />

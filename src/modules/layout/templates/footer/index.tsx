@@ -247,7 +247,7 @@ export default async function Footer() {
               >
                 {dict["footer.withdrawal"]}
               </LocalizedClientLink>
-              <CookieTriggerLocalized />
+              <CookieTriggerLocalized className="!text-[length:inherit] !text-inherit !no-underline hover:!text-ink text-left" />
             </div>
             </div>
           </div>
