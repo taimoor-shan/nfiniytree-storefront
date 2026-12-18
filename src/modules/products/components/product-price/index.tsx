@@ -5,6 +5,7 @@ import { clx } from "@medusajs/ui"
 import { getProductPrice, hasPriceRange } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import { useTranslation } from "@/lib/i18n"
+import { vatLabel } from "@lib/util/vat-label"
 
 export default function ProductPrice({
   product,
@@ -16,7 +17,7 @@ export default function ProductPrice({
   /** URL country — determines price formatting locale. */
   countryCode?: string
 }) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const { cheapestPrice, variantPrice } = getProductPrice({
     product,
     variantId: variant?.id,
@@ -85,8 +86,8 @@ export default function ProductPrice({
           </>
         )}
       </div>
-      <span className="text-xs text-muted-foreground">
-        {t("product.netPrice")}
+      <span className="text-xs text-muted-foreground" data-testid="product-price-vat">
+        {vatLabel(t, selectedPrice.tax_rate, locale)}
       </span>
     </div>
   )

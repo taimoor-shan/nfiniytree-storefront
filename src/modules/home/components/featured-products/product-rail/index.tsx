@@ -21,7 +21,7 @@ export default async function ProductRail({
   const {
     response: { products: pricedProducts },
   } = await listProducts({
-    regionId: region.id,
+    countryCode,
     queryParams: {
       collection_id: collection.id,
       // `fields` *replaces* the default select in `listProducts`, so `*categories`

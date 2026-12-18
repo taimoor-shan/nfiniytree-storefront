@@ -2,6 +2,7 @@
 
 import { getPercentageDiff } from "@lib/util/get-percentage-diff"
 import { convertToLocale } from "@lib/util/money"
+import { lineItemAmounts } from "@lib/util/line-item-amounts"
 import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
 import { useTranslation } from "@lib/i18n/client"
@@ -20,9 +21,8 @@ const LineItemPrice = ({
   countryCode,
 }: LineItemPriceProps) => {
   const { t } = useTranslation()
-  const { subtotal, original_subtotal } = item
-  const originalPrice = original_subtotal ?? subtotal
-  const currentPrice = subtotal
+  // VAT included where the line carries VAT, like the product page's price.
+  const { current: currentPrice, original: originalPrice } = lineItemAmounts(item)
   const hasReducedPrice = currentPrice < originalPrice
 
   return (

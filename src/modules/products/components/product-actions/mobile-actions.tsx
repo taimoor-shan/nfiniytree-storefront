@@ -14,6 +14,7 @@ import NotifyMeForm from "@modules/products/components/notify-me-form"
 import { HttpTypes } from "@medusajs/types"
 import { isSimpleProduct } from "@lib/util/product"
 import { useTranslation } from "@/lib/i18n"
+import { vatLabel } from "@lib/util/vat-label"
 
 type MobileActionsProps = {
   product: HttpTypes.StoreProduct
@@ -56,7 +57,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   countryCode,
 }) => {
   const { state, open, close } = useToggleState()
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
 
   const price = getProductPrice({
     product: product,
@@ -131,7 +132,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                     </span>
                   </div>
                   <span className="text-[10px] text-muted-foreground leading-tight">
-                    {t("product.netPrice")}
+                    {vatLabel(t, selectedPrice.tax_rate, locale)}
                   </span>
                 </div>
               ) : (

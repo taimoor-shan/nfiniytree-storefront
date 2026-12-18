@@ -97,7 +97,13 @@ export default function ProductJsonLd({
   const offers = (product.variants ?? [])
     .map((variant) => {
       const calculated = (variant as any).calculated_price
-      const amount = calculated?.calculated_amount
+      // The price a consumer pays, VAT included where the market charges it
+      // (the page shows the same figure; Google compares the two).
+      const amount =
+        typeof calculated?.calculated_amount_with_tax === "number" &&
+        calculated.calculated_amount_with_tax > 0
+          ? calculated.calculated_amount_with_tax
+          : calculated?.calculated_amount
       const currency = calculated?.currency_code
 
       if (typeof amount !== "number" || amount <= 0 || !currency) {
