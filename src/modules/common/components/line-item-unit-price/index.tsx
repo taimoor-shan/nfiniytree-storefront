@@ -1,7 +1,6 @@
 "use client"
 
 import { convertToLocale } from "@lib/util/money"
-import { lineItemAmounts } from "@lib/util/line-item-amounts"
 import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
 import { useTranslation } from "@lib/i18n/client"
@@ -20,13 +19,13 @@ const LineItemUnitPrice = ({
   countryCode,
 }: LineItemUnitPriceProps) => {
   const { t } = useTranslation()
-  // VAT included where the line carries VAT, like the product page's price.
-  const { current: subtotal, original: original_subtotal } = lineItemAmounts(item)
+  const subtotal = item.subtotal ?? 0
+  const original_subtotal = item.original_subtotal ?? subtotal
   const hasReducedPrice = subtotal < original_subtotal
 
-  const percentage_diff = Math.round(
-    ((original_subtotal - subtotal) / original_subtotal) * 100
-  )
+  const percentage_diff = original_subtotal
+    ? Math.round(((original_subtotal - subtotal) / original_subtotal) * 100)
+    : 0
 
   return (
     <div className="flex flex-col text-muted justify-center h-full">

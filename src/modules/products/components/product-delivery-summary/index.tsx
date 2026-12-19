@@ -5,7 +5,6 @@ import { getLocale } from "@lib/data/locale-actions"
 import { translate } from "@lib/i18n"
 import { getCountryName } from "@lib/util/country-name"
 import { shippingEstimateText } from "@lib/util/delivery-summary"
-import { getProductPrice } from "@lib/util/get-product-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const ENGLISH_COUNTRY: Record<string, string> = {
@@ -21,8 +20,7 @@ const ENGLISH_COUNTRY: Record<string, string> = {
  *
  * The delivery time is a dictionary text per country
  * (`product.deliveryTime.<country>`), so it is changed without code; a country
- * with none leaves that part out. The delivery cost carries VAT at the
- * product's rate when the market charges VAT, so it reads like the price above.
+ * with none leaves that part out. The delivery cost is net, like the price.
  */
 export default async function ProductDeliverySummary({
   product,
@@ -36,7 +34,6 @@ export default async function ProductDeliverySummary({
   const locale = (await getLocale()) || "en"
   const country = countryCode.toLowerCase()
   const t = (key: string) => translate(key, locale)
-  const taxRate = getProductPrice({ product, countryCode }).cheapestPrice?.tax_rate ?? null
 
   const keys = [
     "product.madeToOrder",
@@ -45,7 +42,6 @@ export default async function ProductDeliverySummary({
     "product.shippingFrom",
     "product.shippingFromRange",
     "product.shippingExactAtCheckout",
-    "product.shippingExactAtCheckoutGross",
     "product.shippingPolicyLink",
   ]
   const [estimate, texts] = await Promise.all([
@@ -71,7 +67,6 @@ export default async function ProductDeliverySummary({
   const shippingLine = estimate
     ? shippingEstimateText({
         estimate,
-        taxRate,
         countryCode,
         countryName,
         t: (k) => texts[k] ?? k,
