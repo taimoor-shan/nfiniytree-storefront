@@ -8,39 +8,31 @@ type Estimate = {
 }
 
 /**
- * "Versand nach Österreich: ab 222,00 € (inkl. MwSt., genauer Preis nach
- * Postleitzahl im Checkout)". The backend's estimate is net; where the market
- * charges VAT (`taxRate`, the product's rate) the amount gets it too, so the
- * line reads like the gross price above it. Without VAT the old "plus VAT"
- * wording stays.
+ * "Versand nach Österreich: ab 222,00 € (zzgl. MwSt., genauer Preis nach
+ * Postleitzahl im Checkout)". The shop sells B2B net in every market (client
+ * decision, 2026-12-19), so the amount is the backend's net estimate, like the
+ * net price above it.
  */
 export function shippingEstimateText({
   estimate,
-  taxRate,
   countryCode,
   countryName,
   t,
 }: {
   estimate: Estimate
-  taxRate: number | null
   countryCode: string
   countryName: string
   t: (key: string) => string
 }): string {
-  const gross = (amount: number) =>
-    taxRate && taxRate > 0 ? Math.round(amount * (1 + taxRate / 100) * 100) / 100 : amount
   const format = (amount: number) =>
-    convertToLocale({ amount: gross(amount), currency_code: estimate.currency_code, countryCode })
+    convertToLocale({ amount, currency_code: estimate.currency_code, countryCode })
 
   const price =
     estimate.min === estimate.max
       ? format(estimate.min)
       : t("product.shippingFromRange").replace("{price}", format(estimate.min))
 
-  const note =
-    taxRate && taxRate > 0
-      ? t("product.shippingExactAtCheckoutGross")
-      : t("product.shippingExactAtCheckout")
+  const note = t("product.shippingExactAtCheckout")
 
   return `${t("product.shippingFrom")
     .replace("{country}", countryName)

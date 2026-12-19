@@ -7,7 +7,6 @@ import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
 import { getLocale } from "@lib/data/locale-actions"
 import { translate } from "@/lib/i18n"
-import { vatLabel } from "@lib/util/vat-label"
 
 export default async function ProductPreview({
   product,
@@ -39,12 +38,7 @@ export default async function ProductPreview({
   })
 
   const locale = await getLocale()
-  // The card's price is gross where the market charges VAT, and says so.
-  const vatKeys = ["product.netPrice", "product.vatIncluded"] as const
-  const vatTexts = Object.fromEntries(
-    await Promise.all(vatKeys.map(async (k) => [k, await translate(k, locale)]))
-  ) as Record<string, string>
-  const netPriceLabel = vatLabel((k) => vatTexts[k] ?? k, cheapestPrice?.tax_rate, locale)
+  const netPriceLabel = await translate("product.netPrice", locale)
   const priceOnRequestLabel = await translate("product.priceOnRequest", locale)
   const preOrderOfferLabel = await translate("product.preOrderOffer", locale)
 

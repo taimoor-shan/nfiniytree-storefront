@@ -37,7 +37,7 @@ import { knownErrorKey } from "./localize-error"
 import { attachCartToAccount, emailHasAccount } from "./checkout-account"
 
 const DEFAULT_CART_FIELDS =
-  "*items, *items.tax_lines, *region, *items.product, *items.variant, *items.variant.options, *items.variant.images, *items.thumbnail, *items.metadata, +items.total, +items.original_total, +items.original_tax_total, *promotions, *shipping_methods, *shipping_methods.tax_lines, *shipping_address"
+  "*items, *items.tax_lines, *region, *items.product, *items.variant, *items.variant.options, *items.variant.images, *items.thumbnail, *items.metadata, +items.total, *promotions, *shipping_methods, *shipping_methods.tax_lines, *shipping_address"
 
 // The shipping profile (pallet, carton) of every product and of every delivery
 // chosen. A cart needs one delivery per profile; see `@lib/util/deliveries`.

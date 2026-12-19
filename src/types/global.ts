@@ -15,8 +15,6 @@ export type VariantPrice = {
   currency_code: string
   price_type: string
   percentage_diff: string
-  /** VAT included in the amounts, in percent; null when the market charges none. */
-  tax_rate: number | null
 }
 
 export type StoreFreeShippingPrice = StorePrice & {

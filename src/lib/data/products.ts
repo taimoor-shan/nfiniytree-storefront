@@ -47,10 +47,6 @@ export const listProducts = async ({
     }
   }
 
-  const taxCountry =
-    countryCode?.toLowerCase() ||
-    (region.countries?.length === 1 ? region.countries[0]?.iso_2 : undefined)
-
   const headers = {
     ...(await getAuthHeaders()),
   }
@@ -67,11 +63,6 @@ export const listProducts = async ({
           limit,
           offset,
           region_id: region?.id,
-          // With the country Medusa also works out each price's VAT
-          // (`calculated_amount_with_tax`), which the pages show: gross prices
-          // with the rate (`getPricesForVariant()`). The Europe region holds
-          // two countries, so the region alone does not say which VAT applies.
-          ...(taxCountry ? { country_code: taxCountry } : {}),
           // `+images.variants.id` hands over, with each picture, the variants it
           // is tied to in the admin (none = shared by all): that is all the
           // product gallery needs to follow the shopper's choice
