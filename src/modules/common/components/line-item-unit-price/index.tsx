@@ -19,12 +19,13 @@ const LineItemUnitPrice = ({
   countryCode,
 }: LineItemUnitPriceProps) => {
   const { t } = useTranslation()
-  const { subtotal, original_subtotal } = item
-  const hasReducedPrice = subtotal < (original_subtotal ?? subtotal)
+  const subtotal = item.subtotal ?? 0
+  const original_subtotal = item.original_subtotal ?? subtotal
+  const hasReducedPrice = subtotal < original_subtotal
 
-  const percentage_diff = Math.round(
-    (((original_subtotal ?? subtotal) - subtotal) / (original_subtotal ?? subtotal)) * 100
-  )
+  const percentage_diff = original_subtotal
+    ? Math.round(((original_subtotal - subtotal) / original_subtotal) * 100)
+    : 0
 
   return (
     <div className="flex flex-col text-muted justify-center h-full">
@@ -39,7 +40,7 @@ const LineItemUnitPrice = ({
               data-testid="product-unit-original-price"
             >
               {convertToLocale({
-                amount: (original_subtotal ?? subtotal) / item.quantity,
+                amount: original_subtotal / item.quantity,
                 currency_code: currencyCode,
                 countryCode,
               })}

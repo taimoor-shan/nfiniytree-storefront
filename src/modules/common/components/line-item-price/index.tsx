@@ -20,9 +20,8 @@ const LineItemPrice = ({
   countryCode,
 }: LineItemPriceProps) => {
   const { t } = useTranslation()
-  const { subtotal, original_subtotal } = item
-  const originalPrice = original_subtotal ?? subtotal
-  const currentPrice = subtotal
+  const currentPrice = item.subtotal ?? 0
+  const originalPrice = item.original_subtotal ?? currentPrice
   const hasReducedPrice = currentPrice < originalPrice
 
   return (
