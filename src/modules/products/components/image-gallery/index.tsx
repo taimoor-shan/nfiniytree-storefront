@@ -295,6 +295,8 @@ const ImageGallery = ({
             // deprecated in Next 16; `preload` is its explicit replacement and
             // is appropriate here because there is exactly one candidate.
             preload
+            // Next 16's `preload` adds no priority hint of its own.
+            fetchPriority="high"
             // Higher than the 75 used for grid thumbnails — this is the PDP hero
             // image shoppers look at most closely. Both values are declared in
             // next.config.js `images.qualities`. Quality and `sizes` come from

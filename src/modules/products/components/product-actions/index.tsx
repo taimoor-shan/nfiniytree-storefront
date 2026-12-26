@@ -207,7 +207,7 @@ export default function ProductActions({
 
   // Stock is tracked and gone, but the variant takes orders: the piece is made
   // after it is ordered (the trees), so the button says "Pre-order" and a note
-  // explains the wait. Mirrors `MadeToOrder` in `product-jsonld`.
+  // explains the wait. Mirrors `PreOrder` in `lib/util/product-schema`.
   const madeToOrder = useMemo(
     () =>
       !!selectedVariant?.manage_inventory &&

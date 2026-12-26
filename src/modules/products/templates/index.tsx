@@ -50,6 +50,8 @@ const ProductTemplate: React.FC<ProductTemplateProps> = async ({
       <ProductJsonLd
         product={product}
         market={await getMarketPrefix(countryCode)}
+        countryCode={countryCode}
+        currencyCode={region.currency_code}
       />
 
       {/* The gallery on the left shows the pictures of the plant chosen in the

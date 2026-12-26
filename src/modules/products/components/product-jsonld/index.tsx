@@ -1,12 +1,22 @@
 import { HttpTypes } from "@medusajs/types"
 
 import { normalizeImageUrl } from "@lib/util/image-url"
+import {
+  availabilityOf,
+  breadcrumbList,
+  jsonLdHtml,
+  netPrice,
+  shippingDetails,
+} from "@lib/util/product-schema"
+import { getDeliveryEstimate } from "@lib/data/delivery-estimate"
 import { getSiteUrl, SITE_NAME } from "@lib/util/seo"
 
 type ProductJsonLdProps = {
   product: HttpTypes.StoreProduct
   /** The URL prefix the page is shown under (`hu`, `en-hu`). */
   market: string
+  countryCode: string
+  currencyCode: string
 }
 
 /**
@@ -38,37 +48,10 @@ const toPlainText = (value: string | null | undefined): string | undefined => {
 }
 
 /**
- * A variant is purchasable when inventory is untracked, backorderable, or in
- * stock. Mirrors `isVariantAvailable` in `product-actions` — availability shown
- * to a shopper and availability reported to Google must not disagree.
- */
-const isVariantAvailable = (variant: HttpTypes.StoreProductVariant): boolean => {
-  if (!variant.manage_inventory) return true
-  if (variant.allow_backorder) return true
-  return (variant.inventory_quantity || 0) > 0
-}
-
-/**
- * Tracked stock is gone but the variant takes orders: the piece is made after
- * it is ordered. Google gets `MadeToOrder` rather than `InStock`, matching the
- * "Pre-order" button in `product-actions`.
- */
-const availabilityOf = (variant: HttpTypes.StoreProductVariant): string => {
-  if (!isVariantAvailable(variant)) return "https://schema.org/OutOfStock"
-  const madeToOrder =
-    variant.manage_inventory &&
-    variant.allow_backorder &&
-    (variant.inventory_quantity || 0) <= 0
-  return madeToOrder
-    ? "https://schema.org/MadeToOrder"
-    : "https://schema.org/InStock"
-}
-
-/**
  * Product structured data (JSON-LD) for the PDP.
  *
  * Only facts that exist in the Medusa record are emitted. There is deliberately
- * no `aggregateRating`, `review`, `priceValidUntil`, `shippingDetails` or
+ * no `aggregateRating`, `review`, `priceValidUntil`, delivery time or
  * `hasMerchantReturnPolicy`: the store has no review data, and inventing values
  * for the rest to win a richer SERP treatment is exactly the kind of markup that
  * earns a manual action.
@@ -76,10 +59,20 @@ const availabilityOf = (variant: HttpTypes.StoreProductVariant): string => {
  * `itemCondition` is `NewCondition` — accurate for a first-party shop selling
  * newly made pieces.
  */
-export default function ProductJsonLd({
+export default async function ProductJsonLd({
   product,
   market,
+  countryCode,
+  currencyCode,
 }: ProductJsonLdProps) {
+  const shipping = shippingDetails(
+    await getDeliveryEstimate({
+      productId: product.id!,
+      countryCode: countryCode.toLowerCase(),
+      currencyCode,
+    }),
+    countryCode
+  )
   const productUrl = `${getSiteUrl()}/${market.toLowerCase()}/products/${
     product.handle
   }`
@@ -111,6 +104,8 @@ export default function ProductJsonLd({
         url: productUrl,
         price: amount,
         priceCurrency: currency.toUpperCase(),
+        priceSpecification: netPrice(amount, currency.toUpperCase()),
+        ...(shipping ? { shippingDetails: shipping } : {}),
         availability: availabilityOf(variant),
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@type": "Organization", name: SITE_NAME },
@@ -170,14 +165,25 @@ export default function ProductJsonLd({
     ...(offersNode ? { offers: offersNode } : {}),
   }
 
+  const marketUrl = `${getSiteUrl()}/${market.toLowerCase()}`
+  const category = product.categories?.[0]
+  const breadcrumbs = breadcrumbList([
+    { name: SITE_NAME, url: marketUrl },
+    ...(category
+      ? [{ name: category.name, url: `${marketUrl}/categories/${category.handle}` }]
+      : []),
+    { name: product.title, url: productUrl },
+  ])
+
   return (
-    <script
-      type="application/ld+json"
-      // `<` is escaped so a stray `</script>` in editor-entered product copy
-      // cannot break out of the script element.
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-      }}
-    />
+    <>
+      {[jsonLd, breadcrumbs].map((value) => (
+        <script
+          key={value["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(value) }}
+        />
+      ))}
+    </>
   )
 }

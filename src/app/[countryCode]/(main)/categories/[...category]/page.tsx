@@ -12,7 +12,8 @@ import {
   getSeoAlternates,
   resolveDescription,
 } from "@lib/util/page-metadata"
-import { SITE_NAME } from "@lib/util/seo"
+import { breadcrumbList, jsonLdHtml } from "@lib/util/product-schema"
+import { getSiteUrl, SITE_NAME } from "@lib/util/seo"
 import { StoreRegion } from "@medusajs/types"
 import CategoryTemplate from "@modules/categories/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -119,13 +120,36 @@ export default async function CategoryPage(props: Props) {
 
   const locale = (await getLocale()) || "en"
 
+  const marketUrl = `${getSiteUrl()}/${await getMarketPrefix(params.countryCode)}`
+  const crumbs: { name: string; url: string }[] = []
+  for (
+    let category: typeof productCategory | null | undefined = productCategory;
+    category;
+    category = category.parent_category
+  ) {
+    crumbs.unshift({
+      name: category.name,
+      url: `${marketUrl}/categories/${category.handle}`,
+    })
+  }
+
   return (
-    <CategoryTemplate
-      category={productCategory}
-      seoText={getCategorySeo(productCategory, locale).text}
-      sortBy={sortBy}
-      page={page}
-      countryCode={params.countryCode}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdHtml(
+            breadcrumbList([{ name: SITE_NAME, url: marketUrl }, ...crumbs])
+          ),
+        }}
+      />
+      <CategoryTemplate
+        category={productCategory}
+        seoText={getCategorySeo(productCategory, locale).text}
+        sortBy={sortBy}
+        page={page}
+        countryCode={params.countryCode}
+      />
+    </>
   )
 }
