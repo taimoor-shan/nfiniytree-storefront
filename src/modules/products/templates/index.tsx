@@ -47,12 +47,16 @@ const ProductTemplate: React.FC<ProductTemplateProps> = async ({
       {/* Product structured data. Rendered from the same server-fetched, priced
           product the page displays, so the markup can never drift from what a
           shopper sees. */}
-      <ProductJsonLd
-        product={product}
-        market={await getMarketPrefix(countryCode)}
-        countryCode={countryCode}
-        currencyCode={region.currency_code}
-      />
+      {/* Its own boundary: the delivery cost it asks for must not hold up
+          the page. */}
+      <Suspense fallback={null}>
+        <ProductJsonLd
+          product={product}
+          market={await getMarketPrefix(countryCode)}
+          countryCode={countryCode}
+          currencyCode={region.currency_code}
+        />
+      </Suspense>
 
       {/* The gallery on the left shows the pictures of the plant chosen in the
           buy box on the right, so both sit under the one choice. The page opens

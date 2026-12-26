@@ -180,6 +180,9 @@ export default function HomeVideoBanner({ banner }: { banner: HomeBanner }) {
           alt=""
           fill
           sizes="100vw"
+          // A picture on another host is shown as it is: the optimizer only
+          // takes the hosts in `next.config.js`.
+          unoptimized={!stillUrl.startsWith("/")}
           loading="lazy"
           fetchPriority="low"
           className="object-cover object-center"
