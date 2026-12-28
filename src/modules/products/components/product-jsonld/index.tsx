@@ -6,6 +6,7 @@ import {
   breadcrumbList,
   jsonLdHtml,
   netPrice,
+  returnPolicy,
   shippingDetails,
 } from "@lib/util/product-schema"
 import { getDeliveryEstimate } from "@lib/data/delivery-estimate"
@@ -51,8 +52,7 @@ const toPlainText = (value: string | null | undefined): string | undefined => {
  * Product structured data (JSON-LD) for the PDP.
  *
  * Only facts that exist in the Medusa record are emitted. There is deliberately
- * no `aggregateRating`, `review`, `priceValidUntil`, delivery time or
- * `hasMerchantReturnPolicy`: the store has no review data, and inventing values
+ * no `aggregateRating`, `review`, `priceValidUntil` or delivery time: the store has no review data, and inventing values
  * for the rest to win a richer SERP treatment is exactly the kind of markup that
  * earns a manual action.
  *
@@ -87,6 +87,10 @@ export default async function ProductJsonLd({
   // A variant carries a price only when the region resolved one, so variants
   // without `calculated_price` are dropped rather than published at price 0.
   // A price of 0 counts as none, as it does on the page ("Price on request").
+  const returns = returnPolicy(
+    countryCode,
+    `${getSiteUrl()}/${market.toLowerCase()}/policies/terms`
+  )
   const offers = (product.variants ?? [])
     .map((variant) => {
       const calculated = (variant as any).calculated_price
@@ -106,6 +110,7 @@ export default async function ProductJsonLd({
         priceCurrency: currency.toUpperCase(),
         priceSpecification: netPrice(amount, currency.toUpperCase()),
         ...(shipping ? { shippingDetails: shipping } : {}),
+        hasMerchantReturnPolicy: returns,
         availability: availabilityOf(variant),
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@type": "Organization", name: SITE_NAME },

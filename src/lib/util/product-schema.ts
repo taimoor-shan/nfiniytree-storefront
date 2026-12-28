@@ -53,6 +53,18 @@ export const shippingDetails = (
   }
 }
 
+/**
+ * The shop sells to businesses, whose orders are binding: the Terms (§21) give
+ * them no withdrawal right, and a return only by written approval or where the
+ * law requires it. Change this together with the Terms.
+ */
+export const returnPolicy = (countryCode: string, termsUrl: string) => ({
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: countryCode.toUpperCase(),
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  merchantReturnLink: termsUrl,
+})
+
 export const breadcrumbList = (crumbs: { name: string; url: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
