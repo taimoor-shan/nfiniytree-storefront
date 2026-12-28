@@ -235,22 +235,23 @@ export default function TopBar({
       <div className="content-container h-full flex items-stretch">
         {/* Left third — Contact info */}
         <div className="flex-1 h-full flex items-center gap-x-4">
-         
-          
-          {/* <a
-            href="tel:+1234567890"
+          {/* The shop's public number (contact page, Impressum). B2B buyers
+              often call before ordering a piece in this price range. */}
+          <a
+            href="tel:+36202534505"
             className="flex items-center gap-x-1.5 text-sm font-light hover:opacity-80 transition-opacity"
           >
-            <Phone className="w-4 h-4" strokeWidth={1} />
-            <span>+1 (234) 567-890</span>
-          </a> */}
+            <Phone className="w-4 h-4" strokeWidth={1} aria-hidden="true" />
+            <span>+36 20 253 4505</span>
+          </a>
           <a
             href="mailto:info@infinytree.com"
             className="flex items-center gap-x-1.5 text-sm font-light hover:opacity-80 transition-opacity"
           >
             {/* Decorative — the address itself is the link text. */}
             <Mail className="w-4 h-4" strokeWidth={1} aria-hidden="true" />
-            <span>info@infinytree.com</span>
+            <span className="hidden small:inline">info@infinytree.com</span>
+            <span className="sr-only small:hidden">info@infinytree.com</span>
           </a>
         </div>
 

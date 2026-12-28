@@ -30,6 +30,7 @@ import {
 } from "@lib/util/delivery-on-request"
 import ChevronDown from "@modules/common/icons/chevron-down"
 import Modal from "@modules/common/components/modal"
+import { shouldOpenCountryPopup } from "@lib/util/country-popup"
 
 const COUNTRY_POPUP_COOKIE = "country-popup-dismissed"
 const SELECTED_COUNTRY_COOKIE = "selected-country"
@@ -131,6 +132,18 @@ const CountryPopup = ({
       currentPath.startsWith("/cart/") ||
       currentPath === "/account" ||
       currentPath.startsWith("/account/")
+    )
+      return
+
+    // Nothing to choose: the visitor is in the country of the market they
+    // landed on (or already chose a country on request). See
+    // `@lib/util/country-popup`.
+    if (
+      !shouldOpenCountryPopup({
+        market: countryCode as string,
+        geo: visitorCountry,
+        chosen: deliveryCountry,
+      })
     )
       return
 

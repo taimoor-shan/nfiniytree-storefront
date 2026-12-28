@@ -15,7 +15,8 @@ import Divider from "@modules/common/components/divider"
 import Textarea from "@modules/common/components/textarea"
 import Spinner from "@modules/common/icons/spinner"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
+import { trackEvent } from "@lib/analytics/ga4"
 import BillingAddress from "../billing_address"
 import CheckoutSignIn from "../checkout-sign-in"
 import ErrorMessage from "../error-message"
@@ -77,6 +78,13 @@ const Addresses = ({
     useState<DeliveryRequestState | null>(null)
   const requestSent =
     requestState.status === "sent" && requestState !== dismissedRequest
+
+  // A quote request is a lead for GA4, like a contact message
+  useEffect(() => {
+    if (requestState.status === "sent") {
+      trackEvent("generate_lead", { lead_type: "delivery_quote" })
+    }
+  }, [requestState])
 
   return (
     <div className="bg-canvas">
