@@ -6,6 +6,7 @@ import {
   breadcrumbList,
   jsonLdHtml,
   netPrice,
+  returnPolicy,
   shippingDetails,
 } from "./product-schema"
 
@@ -50,4 +51,10 @@ test("breadcrumbs are numbered from one", () => {
 
 test("a closing script tag in a name stays inside the element", () => {
   assert.ok(!jsonLdHtml({ name: "</script>" }).includes("</script>"))
+})
+
+test("business orders cannot be returned", () => {
+  const policy = returnPolicy("at", "https://x/de-at/policies/terms")
+  assert.equal(policy.applicableCountry, "AT")
+  assert.match(policy.returnPolicyCategory, /MerchantReturnNotPermitted$/)
 })
