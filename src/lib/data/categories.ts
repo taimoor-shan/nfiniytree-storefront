@@ -36,7 +36,8 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
       `/store/product-categories`,
       {
         query: {
-          fields: "*category_children, *products, +description, +metadata",
+          fields:
+            "*category_children, *products, *parent_category, *parent_category.parent_category, +description, +metadata",
           handle,
         },
         next,

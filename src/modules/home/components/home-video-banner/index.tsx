@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react"
+import Image from "next/image"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { DEFAULT_MOBILE_HEIGHT, type HomeBanner } from "@lib/util/home-banner"
 import { normalizeImageUrl } from "@lib/util/image-url"
@@ -92,7 +93,7 @@ const getMotionAllowed = () =>
  * the still image only, and the video is never requested; so do computers
  * while `STILL_ONLY` is set.
  *
- * The still image is a plain <img> under the video rather than the `poster`
+ * The still image is an image under the video rather than the `poster`
  * attribute: `object-cover` crops it exactly like the video, it loads lazily at
  * low priority, and the video fades in over it once it is really playing, so
  * there is never a black frame, a bar or a jump. The band is reserved at its
@@ -172,14 +173,19 @@ export default function HomeVideoBanner({ banner }: { banner: HomeBanner }) {
       )}
     >
       {stillUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        // Resized and re-encoded by the optimizer: the upload itself can be
+        // several hundred kilobytes.
+        <Image
           src={stillUrl}
           alt=""
+          fill
+          sizes="100vw"
+          // A picture on another host is shown as it is: the optimizer only
+          // takes the hosts in `next.config.js`.
+          unoptimized={!stillUrl.startsWith("/")}
           loading="lazy"
-          decoding="async"
           fetchPriority="low"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="object-cover object-center"
         />
       )}
       <video
