@@ -87,7 +87,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = async ({
             {/* A consultation button for project buyers. Made to order,
                 delivery time and cost sit under the price in the buy box. */}
             <Suspense fallback={null}>
-              <ProductDeliveryInfo />
+              <ProductDeliveryInfo productTitle={product.title} />
             </Suspense>
 
             <ProductTabs product={product} locale={locale} />

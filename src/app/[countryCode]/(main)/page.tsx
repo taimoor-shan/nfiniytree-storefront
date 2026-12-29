@@ -10,6 +10,7 @@ import About from "@modules/home/components/about"
 import Features from "@modules/home/components/features"
 import HomeVideoBanner from "@modules/home/components/home-video-banner"
 import HomePartners from "@modules/home/components/home-partners"
+import HomeProjects from "@modules/home/components/home-projects"
 import { listCollections } from "@lib/data/collections"
 import { retrievePageBySlug } from "@lib/data/pages"
 import { getRegion } from "@lib/data/regions"
@@ -127,6 +128,9 @@ export default async function Home(props: {
 
       {/* Right after the video: real places, real trees. */}
       {partners && <HomePartners partners={partners} />}
+
+      {/* For business buyers, who ask before they order */}
+      <HomeProjects />
 
       <div className="">
           <AllProducts

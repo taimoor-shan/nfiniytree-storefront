@@ -846,5 +846,22 @@
   "homePartners.eyebrow": "Partnereink",
   "homePartners.title": "InfinYtree valódi terekben",
   "homePartners.subtitle": "Szállodák, éttermek és bemutatótermek, ahol kézzel készült fáink már állnak.",
-  "homePartners.visit": "{name} meglátogatása (új lapon nyílik meg)"
+  "homePartners.visit": "{name} meglátogatása (új lapon nyílik meg)",
+  "homeProjects.eyebrow": "Cégeknek",
+  "homeProjects.title": "Szállodát, irodát vagy éttermet rendez be?",
+  "homeProjects.text": "Szállodák, irodák, éttermek és belsőépítészek: meséljen a teréről, mi pedig javaslatot teszünk a megfelelő fákra és kaspókra, és írásos ajánlatot küldünk.",
+  "homeProjects.point1": "Tanácsadás méretekről, kaspókról és elhelyezésről",
+  "homeProjects.point2": "Egy ajánlat több darabra, nettó árak cégeknek",
+  "homeProjects.point3": "Szállítás Ausztriába, Németországba és Magyarországra, Európa más országaiba egyedi ajánlat alapján",
+  "homeProjects.cta": "Projektajánlatot kérek",
+  "homeProjects.call": "Vagy hívjon minket:",
+  "contact.project.title": "Projektajánlat-kérés",
+  "contact.project.intro": "Írjon röviden a projektjéről. Tanácsot adunk a méretekről és a kaspókról, és írásos ajánlatot küldünk.",
+  "contact.project.subject": "Projektajánlat-kérés",
+  "contact.project.company": "Cég",
+  "contact.project.phone": "Telefon",
+  "contact.project.country": "Szállítási ország",
+  "contact.project.quantity": "Darabszám",
+  "contact.project.timeline": "Határidő",
+  "contact.project.messageHint": "Hová kerülnek a darabok (szállodai lobby, iroda, étterem)? Gondolt már méretekre vagy színekre?"
 }

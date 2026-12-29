@@ -11,11 +11,14 @@ import {
 import { SITE_NAME } from "@lib/util/seo"
 import Hero from "@modules/home/components/hero"
 import ContactForm from "@modules/contact/components/contact-form"
+import { parseInquiry } from "@lib/util/project-inquiry"
 
 const SLUG = "contact"
 
 type ContactPageProps = {
   params: Promise<{ countryCode: string }>
+  /** `?topic=project&product=…` opens the form as a project inquiry */
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
 }
 
 export async function generateMetadata(
@@ -53,7 +56,8 @@ export async function generateMetadata(
   }
 }
 
-export default async function ContactPage() {
+export default async function ContactPage(props: ContactPageProps) {
+  const inquiry = parseInquiry(await props.searchParams)
   const locale = (await getLocale()) || "en"
   const dict = await getDictionary(locale)
   const page = await retrievePageBySlug(SLUG, locale)
@@ -141,8 +145,12 @@ export default async function ContactPage() {
 
           {/* Right Column: Contact Form */}
           <div className="bg-canvas py-6 px-8 sm:py-8 sm:px-10 rounded-sm border border-hairline">
-            <h2 className="text-2xl font-display mb-6">{dict["contact.sendMessage"]}</h2>
-            <ContactForm />
+            <h2 className="text-2xl font-display mb-6">
+              {inquiry.project
+                ? dict["contact.project.title"]
+                : dict["contact.sendMessage"]}
+            </h2>
+            <ContactForm inquiry={inquiry} />
           </div>
         </div>
       </div>

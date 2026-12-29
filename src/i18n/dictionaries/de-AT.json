@@ -846,5 +846,22 @@
   "homePartners.eyebrow": "Unsere Partner",
   "homePartners.title": "InfinYtree in echten Räumen",
   "homePartners.subtitle": "Hotels, Restaurants und Showrooms, in denen unsere handgefertigten Bäume bereits stehen.",
-  "homePartners.visit": "{name} besuchen (öffnet in neuem Tab)"
+  "homePartners.visit": "{name} besuchen (öffnet in neuem Tab)",
+  "homeProjects.eyebrow": "Für Unternehmen",
+  "homeProjects.title": "Sie gestalten ein Hotel, Büro oder Restaurant?",
+  "homeProjects.text": "Hotels, Büros, Gastronomie und Innenarchitekten: Erzählen Sie uns von Ihrem Raum. Wir schlagen passende Bäume und Pflanzgefäße vor und senden Ihnen ein schriftliches Angebot.",
+  "homeProjects.point1": "Beratung zu Größen, Pflanzgefäßen und Platzierung",
+  "homeProjects.point2": "Ein Angebot für mehrere Stücke, Nettopreise für Unternehmen",
+  "homeProjects.point3": "Lieferung nach Österreich, Deutschland und Ungarn, in weitere Länder Europas auf Anfrage",
+  "homeProjects.cta": "Projektangebot anfragen",
+  "homeProjects.call": "Oder rufen Sie uns an:",
+  "contact.project.title": "Projektanfrage",
+  "contact.project.intro": "Erzählen Sie uns kurz von Ihrem Projekt. Wir melden uns mit einer Beratung zu Größen und Pflanzgefäßen und einem schriftlichen Angebot.",
+  "contact.project.subject": "Projektanfrage",
+  "contact.project.company": "Unternehmen",
+  "contact.project.phone": "Telefon",
+  "contact.project.country": "Lieferland",
+  "contact.project.quantity": "Anzahl der Stücke",
+  "contact.project.timeline": "Gewünscht bis",
+  "contact.project.messageHint": "Wo sollen die Stücke stehen (Hotellobby, Büro, Restaurant)? Haben Sie Größen oder Farben im Sinn?"
 }

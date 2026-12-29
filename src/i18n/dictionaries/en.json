@@ -846,5 +846,22 @@
   "homePartners.eyebrow": "Our partners",
   "homePartners.title": "InfinYtree in real spaces",
   "homePartners.subtitle": "Hotels, restaurants and showrooms where our handmade trees already stand.",
-  "homePartners.visit": "Visit {name} (opens in a new tab)"
+  "homePartners.visit": "Visit {name} (opens in a new tab)",
+  "homeProjects.eyebrow": "For businesses",
+  "homeProjects.title": "Furnishing a hotel, office or restaurant?",
+  "homeProjects.text": "Hotels, offices, restaurants and interior designers: tell us about your space and we will suggest the right trees and planters and send you a written quote.",
+  "homeProjects.point1": "Advice on sizes, planters and placement for your space",
+  "homeProjects.point2": "One quote for several pieces, net prices for businesses",
+  "homeProjects.point3": "Delivery to Austria, Germany and Hungary, elsewhere in Europe on request",
+  "homeProjects.cta": "Request a project quote",
+  "homeProjects.call": "Or call us:",
+  "contact.project.title": "Project inquiry",
+  "contact.project.intro": "Tell us a little about your project. We will get back to you with advice on sizes and planters and a written quote.",
+  "contact.project.subject": "Project inquiry",
+  "contact.project.company": "Company",
+  "contact.project.phone": "Phone",
+  "contact.project.country": "Delivery country",
+  "contact.project.quantity": "Number of pieces",
+  "contact.project.timeline": "Needed by",
+  "contact.project.messageHint": "Where will the pieces stand (hotel lobby, office, restaurant)? Any sizes or colours in mind?"
 }
