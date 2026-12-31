@@ -383,7 +383,7 @@
   "order.timeline.currentStatus": "Current status",
   "order.timeline.trackingNumber": "Tracking number",
   "order.timeline.trackShipment": "Track Shipment",
-  "order.timeline.estimatedDelivery": "Estimated delivery: 3–10 business days within Europe",
+  "order.timeline.estimatedDelivery": "Estimated delivery from order: about 7 business days to Hungary, 1–3 weeks to Austria and Germany",
   "order.timeline.shipments": "Shipments",
   "order.timeline.track": "Track",
   "transfer.requestHeading": "Transfer request for order {id}",

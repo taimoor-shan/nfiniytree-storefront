@@ -383,7 +383,7 @@
   "order.timeline.currentStatus": "Aktueller Status",
   "order.timeline.trackingNumber": "Sendungsnummer",
   "order.timeline.trackShipment": "Sendung verfolgen",
-  "order.timeline.estimatedDelivery": "Voraussichtliche Lieferung: 3–10 Werktage innerhalb Europas",
+  "order.timeline.estimatedDelivery": "Voraussichtliche Lieferung ab Bestellung: ca. 7 Werktage nach Ungarn, 1–3 Wochen nach Österreich und Deutschland",
   "order.timeline.shipments": "Sendungen",
   "order.timeline.track": "Verfolgen",
   "transfer.requestHeading": "Übertragungsanfrage für Bestellung {id}",
