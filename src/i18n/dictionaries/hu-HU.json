@@ -383,7 +383,7 @@
   "order.timeline.currentStatus": "Jelenlegi állapot",
   "order.timeline.trackingNumber": "Követési szám",
   "order.timeline.trackShipment": "Szállítmány követése",
-  "order.timeline.estimatedDelivery": "Várható kézbesítés: 3–10 munkanap Európán belül",
+  "order.timeline.estimatedDelivery": "Várható kézbesítés a rendeléstől: Magyarországon kb. 7 munkanap, Ausztriába és Németországba 1–3 hét",
   "order.timeline.shipments": "Szállítmányok",
   "order.timeline.track": "Követés",
   "transfer.requestHeading": "Átruházási kérelem a(z) {id} rendeléshez",
